@@ -7,10 +7,8 @@ verification requests and reports.
 
 ## Project status
 
-We're setting up the repository. There isn't a runnable application yet.
-The proposed stack is Next.js and TypeScript for the web app, Rust for the API,
-PostgreSQL for data and Python for matching. The team still needs to agree on
-the interfaces before integrating those parts.
+See the [architecture](docs/architecture/overview.md)
+and [proposed stack](docs/decisions/tech-stack.md) for the planned integrations.
 
 ## Working on Bodima
 
@@ -18,5 +16,4 @@ the interfaces before integrating those parts.
 2. Follow [the contribution guide](CONTRIBUTING.md) to create a branch and open a pull request.
 3. Keep credentials and real user records out of Git. See [security reporting](SECURITY.md).
 
-The first GitHub check covers repository files and configuration templates.
-Each component should add its own setup command and tests when it lands.
+GitHub Actions checks repository files and configuration templates.
