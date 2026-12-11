@@ -28,4 +28,5 @@ Open [the health check](http://127.0.0.1:3001/health) and expect `ok`.
 2. Follow [the contribution guide](CONTRIBUTING.md) to create a branch and open a pull request.
 3. Keep credentials and real user records out of Git. See [security reporting](SECURITY.md).
 
-GitHub Actions checks repository files and configuration templates.
+GitHub Actions checks repository files, environment templates, Rust formatting,
+Clippy, tests and the backend build. Deployment is still pending.
