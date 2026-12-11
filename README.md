@@ -7,8 +7,20 @@ verification requests and reports.
 
 ## Project status
 
-See the [architecture](docs/architecture/overview.md)
+The local Rust API runs without a web app. See the [architecture](docs/architecture/overview.md)
 and [proposed stack](docs/decisions/tech-stack.md) for the planned integrations.
+
+## Run the API
+
+With stable Rust installed, run these commands from the project root.
+
+```sh
+cd backend
+cargo test --locked
+cargo run --locked
+```
+
+Open [the health check](http://127.0.0.1:3001/health) and expect `ok`.
 
 ## Working on Bodima
 
