@@ -1,3 +1,4 @@
+use axum::http::StatusCode;
 use reqwest::{
     Client, Url,
     header::{HeaderMap, HeaderValue},
@@ -7,7 +8,8 @@ use std::{env, time::Duration};
 
 #[derive(Clone)]
 pub struct Auth {
-    pub base: String,
+    pub(crate) client: Client,
+    pub(crate) base: String,
 }
 
 impl Auth {
@@ -39,14 +41,30 @@ impl Auth {
         let mut value = HeaderValue::from_str(key).map_err(|_| "Invalid publishable key")?;
         value.set_sensitive(true);
         headers.insert("apikey", value);
-        Client::builder()
+        let client = Client::builder()
             .redirect(Policy::none())
             .timeout(Duration::from_secs(8))
             .default_headers(headers)
             .build()
             .map_err(|_| "Auth client unavailable")?;
         Ok(Self {
+            client,
             base: format!("{url}auth/v1"),
         })
+    }
+}
+
+pub(crate) async fn send(
+    request: reqwest::RequestBuilder,
+) -> Result<reqwest::Response, StatusCode> {
+    let response = request
+        .send()
+        .await
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    match response.status().as_u16() {
+        200..=299 => Ok(response),
+        400 | 401 | 403 | 422 => Err(StatusCode::UNAUTHORIZED),
+        429 => Err(StatusCode::TOO_MANY_REQUESTS),
+        _ => Err(StatusCode::BAD_GATEWAY),
     }
 }

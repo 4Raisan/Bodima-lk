@@ -21,6 +21,8 @@ cargo run --locked
 ```
 
 Open [the health check](http://127.0.0.1:3001/health) and expect `ok`.
+See the [auth guide](backend/README.md) for development settings and endpoints.
+Tests use synthetic accounts and require no Supabase credentials.
 
 ## Working on Bodima
 
