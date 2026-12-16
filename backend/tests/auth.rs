@@ -115,6 +115,40 @@ async fn login_callback_refresh_and_local_logout() {
 }
 
 #[tokio::test]
+async fn trusts_only_provider_app_metadata() {
+    let url = format!("{}/auth/session", fixture().await);
+    let client = Client::new();
+    for (token, expected) in [
+        ("active", json!({"id":"a","role":"owner"})),
+        ("unassigned", json!({"id":"b","role":null})),
+    ] {
+        let response = client.get(&url).bearer_auth(token).send().await.unwrap();
+        assert_eq!(response.json::<Value>().await.unwrap(), expected);
+    }
+}
+
+#[tokio::test]
+async fn rejects_invalid_sessions_and_distinguishes_provider_failure() {
+    let url = format!("{}/auth/session", fixture().await);
+    let client = Client::new();
+    for (header, status) in [
+        ("Basic bad", 401),
+        ("Bearer expired", 401),
+        ("Bearer outage", 502),
+    ] {
+        let response = client
+            .get(&url)
+            .header("authorization", header)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), status);
+        assert_eq!(response.headers()["cache-control"], "no-store");
+        assert!(response.bytes().await.unwrap().is_empty());
+    }
+}
+
+#[tokio::test]
 async fn rejects_bad_password_and_role_injection() {
     let url = format!("{}/auth/login", fixture().await);
     let client = Client::new();

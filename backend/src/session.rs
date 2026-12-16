@@ -1,4 +1,4 @@
-use crate::{Auth, config::send};
+use crate::{Auth, config::send, roles::Role};
 use axum::{
     Json,
     extract::State,
@@ -9,10 +9,16 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize)]
 struct User {
     id: String,
+    app_metadata: Option<Metadata>,
+}
+#[derive(Deserialize)]
+struct Metadata {
+    bodima_role: Option<String>,
 }
 #[derive(Serialize)]
 pub(crate) struct Session {
     id: String,
+    role: Option<Role>,
 }
 
 fn bearer(headers: &HeaderMap) -> Result<&str, StatusCode> {
@@ -50,7 +56,12 @@ pub(crate) async fn current(
     if user.id.trim().is_empty() {
         return Err(StatusCode::BAD_GATEWAY);
     }
-    Ok(Json(Session { id: user.id }))
+    let role = user
+        .app_metadata
+        .and_then(|m| m.bodima_role)
+        .as_deref()
+        .and_then(Role::from_provider);
+    Ok(Json(Session { id: user.id, role }))
 }
 
 pub(crate) async fn logout(
