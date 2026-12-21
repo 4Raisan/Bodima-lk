@@ -1,5 +1,13 @@
 # Local authentication API (KAN-87 and KAN-88)
 
+## KAN-89 MFA trial
+
+Use an authenticated bearer token for POST /auth/mfa/enroll, then POST /auth/mfa/challenge with factor_id, then POST /auth/mfa/verify with factor_id, challenge_id and a six-digit code. Keep enrollment URIs private and replace the token pair after verification. See [Supabase TOTP](https://supabase.com/docs/guides/auth/auth-mfa/totp).
+
+The provider is mocked in tests. Confirm privileged actions and require AAL2 on the server and in database policies before enabling them. Roles alone do not establish MFA.
+
+## Local setup
+
 Run `cargo run --locked` here. The server binds to 127.0.0.1:3001. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in the process environment for a development project. The program does not load dotenv files. Use a publishable key starting with `sb_publishable_`. With both settings absent, health works and configured auth operations return 503. Tests start their own loopback provider.
 
 | Request | Input | Success |
