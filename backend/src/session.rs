@@ -21,7 +21,7 @@ pub(crate) struct Session {
     role: Option<Role>,
 }
 
-fn bearer(headers: &HeaderMap) -> Result<&str, StatusCode> {
+pub(crate) fn bearer(headers: &HeaderMap) -> Result<&str, StatusCode> {
     let mut values = headers.get_all(AUTHORIZATION).iter();
     let (scheme, token) = values
         .next()

@@ -35,6 +35,9 @@ async fn exchange(auth: Option<Auth>, grant: &str, input: impl Serialize) -> Res
         .post(format!("{}/token", auth.base))
         .query(&[("grant_type", grant)])
         .json(&input);
+    read_tokens(request).await
+}
+pub(crate) async fn read_tokens(request: reqwest::RequestBuilder) -> ResultTokens {
     let tokens = send(request)
         .await?
         .json::<Tokens>()

@@ -1,5 +1,6 @@
 mod config;
 mod login;
+mod mfa;
 pub mod roles;
 mod session;
 
@@ -15,6 +16,9 @@ pub use config::Auth;
 
 pub fn app(auth: Option<Auth>) -> Router {
     let routes = Router::new()
+        .route("/mfa/enroll", post(mfa::enroll))
+        .route("/mfa/challenge", post(mfa::challenge))
+        .route("/mfa/verify", post(mfa::verify))
         .route("/login", post(login::password))
         .route("/callback", post(login::callback))
         .route("/refresh", post(login::refresh))
