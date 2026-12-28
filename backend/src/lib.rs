@@ -1,5 +1,6 @@
 mod config;
 mod login;
+pub mod media;
 mod mfa;
 pub mod roles;
 mod session;
