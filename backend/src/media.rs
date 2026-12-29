@@ -1,4 +1,6 @@
 use crate::roles::Role;
+use image::{ImageFormat, ImageReader, Limits, codecs::jpeg::JpegEncoder};
+use std::io::Cursor;
 
 pub const MAX_BYTES: usize = 10_000_000;
 #[derive(Debug, PartialEq)]
@@ -33,10 +35,43 @@ impl Listing<'_> {
             self.owner, self.id, media_id
         ))
     }
-    pub fn validate_size(len: usize) -> Result<(), Error> {
-        if len > MAX_BYTES {
+    pub fn prepare(
+        &self,
+        actor: &str,
+        role: Role,
+        media_id: &str,
+        data: &[u8],
+    ) -> Result<(String, Vec<u8>), Error> {
+        let key = self.key(actor, role, media_id)?;
+        if data.len() > MAX_BYTES {
             return Err(Error::TooLarge);
         }
-        Ok(())
+        let mut reader = ImageReader::new(Cursor::new(data))
+            .with_guessed_format()
+            .map_err(|_| Error::InvalidImage)?;
+        if !matches!(reader.format(), Some(ImageFormat::Jpeg | ImageFormat::Png)) {
+            return Err(Error::InvalidImage);
+        }
+        let mut limits = Limits::default();
+        limits.max_image_width = Some(6000);
+        limits.max_image_height = Some(6000);
+        limits.max_alloc = Some(96 * 1024 * 1024);
+        reader.limits(limits);
+        use image::{DynamicImage, ImageDecoder};
+        let mut decoder = reader.into_decoder().map_err(|_| Error::InvalidImage)?;
+        let orientation = decoder.orientation().map_err(|_| Error::InvalidImage)?;
+        let mut img = DynamicImage::from_decoder(decoder).map_err(|_| Error::InvalidImage)?;
+        img.apply_orientation(orientation);
+        if img.width() > 1600 || img.height() > 1600 {
+            img = img.thumbnail(1600, 1600)
+        }
+        let mut output = Vec::new();
+        JpegEncoder::new_with_quality(&mut output, 82)
+            .encode_image(&img.to_rgb8())
+            .map_err(|_| Error::InvalidImage)?;
+        if output.len() > MAX_BYTES {
+            return Err(Error::TooLarge);
+        }
+        Ok((key, output))
     }
 }
