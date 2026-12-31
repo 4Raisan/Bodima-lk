@@ -74,4 +74,18 @@ impl Listing<'_> {
         }
         Ok((key, output))
     }
+    // Dry run only. Recheck references in storage before deleting any objects.
+    pub fn orphan_candidates(
+        &self,
+        actor: &str,
+        role: Role,
+        stored: &[&str],
+        linked: &[&str],
+    ) -> Result<Vec<String>, Error> {
+        stored
+            .iter()
+            .filter(|id| !linked.contains(id))
+            .map(|id| self.key(actor, role, id))
+            .collect()
+    }
 }

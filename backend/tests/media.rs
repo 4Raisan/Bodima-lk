@@ -59,3 +59,15 @@ fn resize_and_strip_metadata() {
     assert_eq!(image::load_from_memory(&data).unwrap().width(), 1600);
     assert!(!data.windows(4).any(|w| w == b"Exif"));
 }
+#[test]
+fn cleanup_only_identifies_unlinked_files() {
+    assert_eq!(
+        L.orphan_candidates("a", Owner, &["1", "2"], &["2"])
+            .unwrap(),
+        ["listings/a/unit-1/1.jpg"]
+    );
+    assert_eq!(
+        L.orphan_candidates("b", Owner, &["1"], &[]),
+        Err(Error::Forbidden)
+    );
+}
