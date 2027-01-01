@@ -1,18 +1,24 @@
-# Bodima.lk
+<h1 align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" srcset="docs/brand/banner.svg">
+    <img src="docs/brand/banner-still.svg" width="506" alt="Bodima.lk — Find a room in Sri Lanka">
+  </picture>
+</h1>
 
-Bodima.lk is a housing search project for Sri Lanka. We want students and other
-renters to see rent, deposits and utility costs before requesting a visit. Owners
-will be able to manage listings and availability, and reviewers will handle
-verification requests and reports.
+<p align="center">
+  <a href="#run-the-api">Quick start</a> ·
+  <a href="backend/README.md">API reference</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-## Project status
+Bodima.lk aims to help students and other renters in Sri Lanka compare rent, deposits and utility costs before booking a visit. Owners will manage listings and availability. Reviewers will handle verification requests and reports.
 
-The local Rust API runs without a web app. See the [architecture](docs/architecture/overview.md)
-and [proposed stack](docs/decisions/tech-stack.md) for the planned integrations.
+**The local Rust API** handles sign-in, session validation and sign-out. The tests and health check work without an account. The housing search interface and deployment are still planned.
 
 ## Run the API
 
-With stable Rust installed, run these commands from the project root.
+Install [stable Rust](https://www.rust-lang.org/tools/install) with Cargo. Run the following commands from the repository root.
 
 ```sh
 cd backend
@@ -20,15 +26,48 @@ cargo test --locked
 cargo run --locked
 ```
 
-Open [the health check](http://127.0.0.1:3001/health) and expect `ok`.
-See the [auth guide](backend/README.md) for development settings and endpoints.
-Tests use synthetic accounts and require no Supabase credentials.
+Leave the server running and open [127.0.0.1:3001/health](http://127.0.0.1:3001/health), or run this in another terminal.
 
-## Working on Bodima
+```sh
+curl http://127.0.0.1:3001/health
+```
 
-1. Pick your Jira issue and check who owns any shared files you need.
-2. Follow [the contribution guide](CONTRIBUTING.md) to create a branch and open a pull request.
-3. Keep credentials and real user records out of Git. See [security reporting](SECURITY.md).
+Expect **`ok`**. This checks that the server is listening. It does not test the Supabase connection.
 
-GitHub Actions checks repository files, environment templates, Rust formatting,
-Clippy, tests and the backend build. Deployment is still pending.
+### Try authentication
+
+For live sign-in, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the server's environment before starting it. Use a development project and a publishable key. The API does not load `.env.local` automatically.
+
+| Goal | Endpoint |
+| --- | --- |
+| Sign in with an email and password | `POST /auth/login` |
+| Exchange a PKCE code and verifier | `POST /auth/callback` |
+| Refresh the token pair | `POST /auth/refresh` |
+| Look up the current user | `GET /auth/session` |
+| Sign out of this session | `POST /auth/logout` |
+
+The [API reference](backend/README.md) covers request fields, responses and errors. With both settings absent, a valid sign-in request returns `503`. The tests use a local stand-in for Supabase.
+
+## Architecture
+
+### Session lookup on main
+
+The API asks Supabase Auth to validate the bearer token. It reads the role from server-controlled account metadata. A valid user can have no assigned role.
+
+[![A client sends a bearer token to Axum. Supabase verifies the user. The API returns an identity or rejects invalid credentials.](docs/architecture/session.svg)](docs/architecture/session.svg)
+
+[Session handler](backend/src/session.rs) · [Role rules](backend/src/roles.rs) · [Permission tests](backend/tests/permissions.rs)
+
+### Proposed housing platform
+
+The design connects a Next.js web app to the Rust API. PostgreSQL and PostGIS handle price and location filters. Storage keeps public listing photos separate from private verification documents.
+
+[![Proposed Next.js client, Supabase Auth, Rust API, PostgreSQL, storage and external integrations.](docs/architecture/platform.svg)](docs/architecture/platform.svg)
+
+Explore the [full system diagram](docs/architecture/system.svg), [integration boundaries](docs/architecture/overview.md) and [technology decisions](docs/decisions/tech-stack.md). Database access policies, privileged review and external integrations still need end-to-end verification.
+
+## Contributing
+
+Pick a Jira issue and confirm ownership before changing a shared interface. Follow the [contribution guide](CONTRIBUTING.md) for branch and review conventions. The [backend workflow](.github/workflows/backend.yml) checks formatting, Clippy, tests and compilation. The [repository workflow](.github/workflows/repository.yml) checks tracked paths and environment templates.
+
+Keep credentials and real identity documents out of commits and test fixtures. Follow the [security guide](SECURITY.md) to report a vulnerability privately.
