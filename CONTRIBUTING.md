@@ -2,7 +2,8 @@
 
 ## Start with one issue
 
-Update your copy of main and create a short branch. For example, for KAN-87:
+Update your copy of main and create a short branch. For example, for KAN-87
+you could use the following commands.
 
 ```sh
 git switch main
@@ -15,24 +16,27 @@ keys and migration order with the other owners before changing them.
 
 ## Keep local settings local
 
-Copy `.env.example` to `.env.local` in the same directory when you need it.
-Fill it with your own development values. Keep the example file blank after
-each equals sign and explain new names in comments. Never put a secret in
-browser code, including variables prefixed with `NEXT_PUBLIC_`.
+Use [the environment template](.env.example) for variable names. Set both
+values in the server process environment for live authentication. The Rust
+server does not load `.env.local` automatically. The health check and Rust
+tests work without credentials. Keep example values blank and explain new
+names in comments. Never put a secret in browser code.
 
 Use synthetic data. Leave private identity documents, database dumps, tokens
 and screenshots containing personal information out of commits and PRs.
 
 ## Commit and check your work
 
-Stage only related files. Write a short subject that says what changed.
+Run the [component checks](backend/tests/README.md) for the files you changed.
+For assisted changes, follow the [agent guide](AGENTS.md). Stage only related
+files. Write a short subject that says what changed.
 Put the issue key in the commit body if it isn't in the subject.
 
 ```sh
 git diff --cached
 git diff --cached --check
 python .github/scripts/check_repository.py
-git commit -m "fix: Reject expired sessions before loading a profile" -m "KAN-87"
+git commit -m "check expired sessions before loading a profile" -m "KAN-87"
 git push -u origin HEAD
 ```
 

@@ -9,4 +9,4 @@ On January 1, 2027, an in-memory PGlite database with PostGIS 3.7.0 ran the temp
 
 One warm local comparison gives evidence of index selection. Production latency and write overhead remain unmeasured. Repeat on the agreed schema with representative data before adopting either index.
 
-Run fixtures/properties.sql, fixtures/listings.sql, property_checks.sql, search_baseline.sql and search_indexes.sql from backend/tests in order within a single disposable PostgreSQL session with PostGIS available. The scripts use temporary objects and may install the PostGIS extension in that test database.
+Follow the [PostgreSQL and PostGIS test procedure](../../backend/tests/README.md#postgresql-and-postgis) to repeat the comparison in one disposable database session.

@@ -1,8 +1,18 @@
-# Local authentication API (KAN-87 and KAN-88)
+# Bodima.lk backend
+
+[Local setup](#local-setup) · [Image processing](#listing-images) · [Test guide](tests/README.md)
 
 ## KAN-89 MFA trial
 
-Use an authenticated bearer token for POST /auth/mfa/enroll, then POST /auth/mfa/challenge with factor_id, then POST /auth/mfa/verify with factor_id, challenge_id and a six-digit code. Keep enrollment URIs private and replace the token pair after verification. See [Supabase TOTP](https://supabase.com/docs/guides/auth/auth-mfa/totp).
+Send a bearer access token on all three requests. Use JSON for the challenge and verification bodies.
+
+| Step | Request | Input and result |
+| --- | --- | --- |
+| Enroll | `POST /auth/mfa/enroll` | No body. Store the returned factor `id` and use `totp.uri` in the authenticator. |
+| Challenge | `POST /auth/mfa/challenge` | Send `factor_id`. The response includes the challenge `id` and `expires_at`. |
+| Verify | `POST /auth/mfa/verify` | Send `factor_id`, `challenge_id` and `code` as a six-digit string. Replace the token pair on success. |
+
+Keep enrollment URIs private. See [Supabase TOTP](https://supabase.com/docs/guides/auth/auth-mfa/totp).
 
 The provider is mocked in tests. Confirm privileged actions and require AAL2 on the server and in database policies before enabling them. Roles alone do not establish MFA.
 
@@ -26,3 +36,11 @@ Invalid credentials and expired tokens return 401. Invalid input may return 400 
 Identity comes from the provider's user endpoint. Only server-controlled `app_metadata.bodima_role` is considered, pending team agreement. A missing or unknown role grants no permissions. The rules in roles.rs are local policy tests. They do not enforce database RLS. Before deployment, verify provisioning, cross-account denials, MFA and rate limits in an isolated environment.
 
 See Supabase's [user validation](https://supabase.com/docs/reference/javascript/auth-getuser), [sessions](https://supabase.com/docs/guides/auth/sessions) and [PKCE flow](https://supabase.com/docs/guides/auth/sessions/pkce-flow).
+
+## Listing images
+
+The [media module](src/media.rs) provides Rust functions for local image processing. There is no HTTP upload route yet. Supply the authenticated actor and role alongside a listing loaded from a trusted source.
+
+- `Listing::key` checks ownership and constructs a storage path from validated IDs.
+- `Listing::prepare` accepts JPEG or PNG up to 10,000,000 bytes and 6,000 pixels per side. It applies image orientation, limits the longest edge to 1,600 pixels and re-encodes the result as JPEG without the input metadata.
+- `Listing::orphan_candidates` returns unlinked object keys for inspection. It never deletes files.

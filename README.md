@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="#run-the-api">Quick start</a> ·
+  <a href="docs/README.md">Documentation</a> ·
   <a href="backend/README.md">API reference</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -14,7 +15,7 @@
 
 Bodima.lk aims to help students and other renters in Sri Lanka compare rent, deposits and utility costs before booking a visit. Owners will manage listings and availability. Reviewers will handle verification requests and reports.
 
-**The local Rust API** handles sign-in, session validation and sign-out. The tests and health check work without an account. The housing search interface and deployment are still planned.
+**The local Rust API** handles sign-in, session validation, MFA and sign-out. The tests and health check work without an account. The housing search interface and deployment are still planned.
 
 ## Run the API
 
@@ -45,8 +46,13 @@ For live sign-in, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the serve
 | Refresh the token pair | `POST /auth/refresh` |
 | Look up the current user | `GET /auth/session` |
 | Sign out of this session | `POST /auth/logout` |
+| Set up and verify a second factor | [MFA endpoints](backend/README.md#kan-89-mfa-trial) |
 
 The [API reference](backend/README.md) covers request fields, responses and errors. With both settings absent, a valid sign-in request returns `503`. The tests use a local stand-in for Supabase.
+
+### Test listing features
+
+The [image processing module](backend/src/media.rs) validates ownership and prepares photos locally. The [search comparison](docs/decisions/search-indexes.md) uses synthetic properties. Follow the [test guide](backend/tests/README.md) to run the Rust suites or repeat the SQL checks in a disposable database.
 
 ## Architecture
 
