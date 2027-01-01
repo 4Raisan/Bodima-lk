@@ -74,6 +74,6 @@ Explore the [full system diagram](docs/architecture/system.svg), [integration bo
 
 ## Contributing
 
-Pick a Jira issue and confirm ownership before changing a shared interface. Follow the [contribution guide](CONTRIBUTING.md) for branch and review conventions. The [backend workflow](.github/workflows/backend.yml) checks formatting, Clippy, tests and compilation. The [repository workflow](.github/workflows/repository.yml) checks tracked paths and environment templates.
+Pick a Jira issue and confirm ownership before changing a shared interface. Follow the [contribution guide](CONTRIBUTING.md) for branch and review conventions. The [repository workflow](.github/workflows/repository.yml) checks tracked paths and environment templates. The [backend workflow](.github/workflows/backend.yml) checks Rust and API startup. The [database workflow](.github/workflows/database.yml) tests listing constraints and search results in PostGIS. See [when each check runs](docs/README.md#repository-workflow).
 
 Keep credentials and real identity documents out of commits and test fixtures. Follow the [security guide](SECURITY.md) to report a vulnerability privately.
