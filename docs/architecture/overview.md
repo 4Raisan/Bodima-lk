@@ -1,8 +1,10 @@
 # Bodima.lk architecture proposal (KAN-24)
 
-[Open the full diagram](system.svg) · [Technology choices](../decisions/tech-stack.md)
+[Session lookup on main](session.svg) · [Platform overview](platform.svg) · [Full system diagram](system.svg) · [Technology choices](../decisions/tech-stack.md)
 
-The diagram shows the proposed system. The current implementation covers the local API, authentication adapter and permission tests. Icons come from [Devicon](https://github.com/devicons/devicon).
+The session diagram follows the [current handler](../../backend/src/session.rs). It shows successful lookups and authentication failures. The [API guide](../../backend/README.md) also covers unconfigured servers, provider outages and rate limits.
+
+The platform and full system diagrams describe the proposed design. The table below lists what each integration needs before it can ship. Icons in the full diagram come from [Devicon](https://github.com/devicons/devicon).
 
 | Boundary | Responsibility | Dependency |
 | --- | --- | --- |

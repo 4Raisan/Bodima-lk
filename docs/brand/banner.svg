@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="506" height="184" viewBox="0 0 506 184" role="img" aria-labelledby="title desc">
+  <title id="title">Bodima.lk</title>
+  <desc id="desc">A house inside a map pin. Find a room in Sri Lanka.</desc>
+  <defs>
+    <linearGradient id="lagoon" x1="0" y1="0" x2=".9" y2="1">
+      <stop stop-color="#20c5aa"/><stop offset=".6" stop-color="#00877c"/><stop offset="1" stop-color="#00565e"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2=".4" y2="1">
+      <stop stop-color="#ffdc86"/><stop offset="1" stop-color="#ff8945"/>
+    </linearGradient>
+  </defs>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif}
+    .name{fill:#102e42;font-size:68px;font-weight:800;letter-spacing:-3px}
+    .island{fill:#007369}
+    .line{fill:#385466;font-size:23px;font-weight:500;letter-spacing:.55px}
+    @media(prefers-color-scheme:dark){
+      .name{fill:#f3fafb}.island{fill:#42dfc1}.line{fill:#beccda}
+    }
+    @media(prefers-reduced-motion:no-preference){
+      #pin{transform-origin:89px 110px;animation:locate 6.4s ease-in-out infinite}
+      .name{animation:lift 4.7s ease-in-out infinite}
+      .line{animation:trace 5.8s ease-in-out infinite}
+      @keyframes locate{0%,36%,100%{transform:none}14%{transform:translate(6px,-4px) rotate(10deg)}25%{transform:rotate(-4deg)}}
+      @keyframes lift{0%,50%,100%{transform:none}22%{transform:translateY(-3px)}}
+      @keyframes trace{0%,56%,100%{transform:none}26%{transform:translateX(5px)}}
+    }
+  </style>
+  <g id="pin">
+    <path fill="url(#lagoon)" d="M89 25C58 25 34 48 34 78c0 32 31 61 50 78q5 5 10 0c19-17 50-46 50-78 0-30-24-53-55-53Z"/>
+    <path fill="#00565e" opacity=".46" d="M89 160c20-18 55-48 55-82l-30-22-12 8 10 47-28 6z"/>
+    <path fill="#fffaf0" d="M58 77 89 52l31 25v30a6 6 0 0 1-6 6H64a6 6 0 0 1-6-6Z"/>
+    <path fill="none" stroke="#fffaf0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="m51 80 38-31 38 31"/>
+    <path fill="#064e56" d="M78 113V94a11 11 0 0 1 22 0v19Z"/>
+    <path fill="url(#sun)" d="M82 113V95a8 8 0 0 1 16 0v18Z"/>
+    <circle fill="#07545a" cx="94.5" cy="103" r="1.45"/>
+    <circle fill="#00988a" cx="89" cy="71" r="5"/>
+    <path fill="none" stroke="#b0ffdd" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round" d="M43 66Q53 35 85 31"/>
+  </g>
+  <text x="163" y="100" class="name" textLength="309" lengthAdjust="spacingAndGlyphs">Bodima<tspan class="island">.lk</tspan></text>
+  <text x="168" y="135" class="line" textLength="274" lengthAdjust="spacingAndGlyphs">Find a room in <tspan class="island" font-weight="700">Sri Lanka</tspan></text>
+</svg>
